@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Doctor Availability</title>
+
+<style>
+body {
+    font-family: Arial;
+}
+
+.accordion {
+    background-color: #f2f2f2;
+    cursor: pointer;
+    padding: 10px;
+    width: 100%;
+    border: none;
+    text-align: left;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.panel {
+    display: none;
+    padding: 10px;
+    border: 1px solid #ddd;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 5px;
+}
+
+th, td {
+    border: 1px solid #aaa;
+    padding: 6px;
+    text-align: center;
+}
+
+th {
+    background-color: #e0e0e0;
+}
+
+button {
+    padding: 6px 10px;
+    margin-top: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Add Availability</h2>
+
+<form th:action="@{/doctor/availability/add}" method="post">
+    <label>Date:</label>
+    <input type="date" name="date" required><br><br>
+
+    <label>Start Time:</label>
+    <input type="time" name="startTime" required><br><br>
+
+    <label>End Time:</label>
+    <input type="time" name="endTime" required><br><br>
+
+    <label>Slot Duration (minutes):</label>
+    <input type="number" name="duration" min="5" required><br><br>
+
+    <button type="submit">Generate Slots</button>
+</form>
+
+<hr>
+
+<h2>Your Created Slots</h2>
+
+<!-- Generate Next 7 Days -->
+<form th:action="@{/doctor/availability/generate7days}" method="post">
+    <button type="submit">Generate Next 7 Days</button>
+</form>
+
+<br>
+
+<!-- Loop Dates -->
+<div th:each="entry : ${slotsByDate}">
+
+    <button class="accordion"
+            th:text="${entry.key}">
+    </button>
+
+    <div class="panel"
+         th:style="${entry.key.equals(T(java.time.LocalDate).now())} ? 'display:block;' : 'display:none;'">
+
+        <!-- Block / Unblock Day -->
+        <form th:action="@{/doctor/availability/block}" method="post">
+            <input type="hidden" name="date" th:value="${entry.key}">
+            <button type="submit">Block Day</button>
+        </form>
+
+        <form th:action="@{/doctor/availability/unblock}" method="post">
+            <input type="hidden" name="date" th:value="${entry.key}">
+            <button type="submit">Unblock Day</button>
+        </form>
+
+        <table>
+            <tr>
+                <th>Start</th>
+                <th>End</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+
+            <tr th:each="slot : ${entry.value}">
+                <td th:text="${slot.startTime}"></td>
+                <td th:text="${slot.endTime}"></td>
+
+                <td>
+                    <span th:if="${slot.status.name() == 'AVAILABLE'}">🟢 Available</span>
+                    <span th:if="${slot.status.name() == 'BOOKED'}">🔴 Booked</span>
+                    <span th:if="${slot.status.name() == 'BLOCKED'}">⚪ Blocked</span>
+                </td>
+
+                <td>
+                    <!-- If Available → Show Block -->
+                    <form th:if="${slot.status.name() == 'AVAILABLE'}"
+                          th:action="@{/doctor/availability/block-slot}"
+                          method="post">
+                        <input type="hidden" name="slotId" th:value="${slot.id}">
+                        <button type="submit">Block</button>
+                    </form>
+
+                    <!-- If Blocked → Show Unblock -->
+                    <form th:if="${slot.status.name() == 'BLOCKED'}"
+                          th:action="@{/doctor/availability/unblock-slot}"
+                          method="post">
+                        <input type="hidden" name="slotId" th:value="${slot.id}">
+                        <button type="submit">Unblock</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+
+<script>
+var acc = document.getElementsByClassName("accordion");
+
+for (var i = 0; i < acc.length; i++) {
+    acc[i].addEventListener("click", function() {
+        var panel = this.nextElementSibling;
+
+        if (panel.style.display === "block") {
+            panel.style.display = "none";
+        } else {
+            panel.style.display = "block";
+        }
+    });
+}
+</script>
+
+</body>
+</html>

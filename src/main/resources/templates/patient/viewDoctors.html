@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+
+
+	<h2>Available Doctors</h2>
+
+	<div th:each="doctor : ${doctors}">
+		<img th:src="@{'/' + ${doctor.photo}}" width="150" height="150" />
+
+		<h3 th:text="${doctor.user.name}"></h3>
+		<p th:text="${doctor.specialization}"></p>
+		<p th:text="${doctor.city} + ', ' + ${doctor.state}"></p>
+
+		<a th:href="@{/patient/doctor/{id}(id=${doctor.id})}"> View
+		
+			Profile </a>
+
+		<hr>
+	</div>
+
+
+</body>
+</html>

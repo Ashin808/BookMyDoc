@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>My Appointments</title>
+<style>
+body {
+	font-family: Arial, sans-serif;
+	padding: 20px;
+}
+
+h2 {
+	color: #333;
+}
+
+.date-group {
+	margin-bottom: 30px;
+}
+
+.date-header {
+	background-color: #4a90d9;
+	color: white;
+	padding: 8px 15px;
+	border-radius: 5px;
+	margin-bottom: 10px;
+}
+
+table {
+	border-collapse: collapse;
+	width: 100%;
+}
+
+th, td {
+	padding: 10px;
+	border: 1px solid #ddd;
+	text-align: left;
+}
+
+th {
+	background-color: #f2f2f2;
+}
+
+.badge {
+	padding: 3px 10px;
+	border-radius: 12px;
+	font-size: 0.85em;
+	font-weight: bold;
+}
+
+.badge-scheduled {
+	background-color: #cce5ff;
+	color: #004085;
+}
+
+.badge-cancelled {
+	background-color: #f8d7da;
+	color: #721c24;
+}
+
+.badge-completed {
+	background-color: #d4edda;
+	color: #155724;
+}
+
+.past-row {
+	background-color: #f9f9f9;
+	color: #999;
+}
+
+.btn {
+	padding: 5px 12px;
+	border: none;
+	border-radius: 4px;
+	cursor: pointer;
+	font-size: 0.85em;
+	margin-right: 5px;
+}
+
+.btn-cancel {
+	background-color: #dc3545;
+	color: white;
+}
+
+.btn-reschedule {
+	background-color: #ffc107;
+	color: #333;
+}
+
+.btn-doctor {
+	background-color: #17a2b8;
+	color: white;
+	text-decoration: none;
+	padding: 5px 12px;
+	border-radius: 4px;
+	font-size: 0.85em;
+}
+
+.no-appointments {
+	color: #888;
+	font-style: italic;
+	margin-top: 20px;
+}
+
+.payment-info {
+	font-size: 0.82em;
+	color: #555;
+	margin-top: 4px;
+}
+</style>
+</head>
+<body>
+
+	<h2>My Appointments</h2>
+	<a href="/patient/viewDoctors">Book a New Appointment</a>
+
+	<div th:if="${appointmentsByDate.isEmpty()}" class="no-appointments">
+		<p>You have no appointments yet.</p>
+	</div>
+
+	<div th:each="entry : ${appointmentsByDate}" class="date-group">
+
+		<div class="date-header"
+			th:text="${#temporals.format(entry.key, 'EEEE, dd MMMM yyyy')}">Date</div>
+
+		<table>
+			<tr>
+				<th>Doctor</th>
+				<th>Specialization</th>
+				<th>Time</th>
+				<th>Status</th>
+				<th>Payment</th>
+				<th>Actions</th>
+			</tr>
+
+			<tr th:each="appt : ${entry.value}"
+				th:class="${appt.appointmentDate.isBefore(#temporals.createToday())} ? 'past-row' : ''">
+
+				<!-- Doctor Name -->
+				<td th:text="'Dr. ' + ${appt.doctor.user.name}"></td>
+
+				<!-- Specialization -->
+				<td th:text="${appt.doctor.specialization}"></td>
+
+				<!-- Time -->
+				<td th:text="${appt.appointmentTime}"></td>
+
+				<!-- Appointment Status -->
+				<td><span th:text="${appt.status}"
+					th:classappend="${appt.status.name() == 'SCHEDULED'} ? 'badge badge-scheduled' :
+                                     (${appt.status.name() == 'CANCELLED'} ? 'badge badge-cancelled' :
+                                      'badge badge-completed')">
+				</span></td>
+
+				<!-- Payment -->
+				<td>
+					<div th:if="${appt.payment != null}">
+						<span th:text="${appt.payment.status}"></span><br /> <span
+							class="payment-info">₹<span
+							th:text="${appt.payment.totalAmount}"></span></span>
+					</div>
+					<div th:if="${appt.payment == null}">
+						<span style="color: #999;">No payment</span>
+					</div>
+				</td>
+
+				<!-- Actions -->
+				<td>
+					<!-- View Doctor --> <a class="btn btn-doctor"
+					th:href="@{/patient/doctor/{id}(id=${appt.doctor.id})}"> View
+						Doctor </a> <!-- Cancel (only for future scheduled appointments) -->
+					<form
+						th:if="${appt.status.name() == 'SCHEDULED'
+             					 and !appt.appointmentDate.isBefore(#temporals.createToday())}"
+						th:action="@{/patient/cancel/{slotId}(slotId=${appt.availabilitySlot.id})}"
+						method="post" style="display: inline;">
+						<input type="hidden" name="from" value="myappointments" />
+						<button type="submit" class="btn btn-cancel"
+							onclick="return confirm('Cancel this appointment?')">
+							Cancel</button>
+					</form> <!-- Reschedule (only for future scheduled appointments) -->
+					<form
+						th:if="${appt.status.name() == 'SCHEDULED'
+              					and !appt.appointmentDate.isBefore(#temporals.createToday())}"
+						th:action="@{/patient/reschedule/{slotId}(slotId=${appt.availabilitySlot.id})}"
+						method="post" style="display: inline;">
+						<input type="hidden" name="from" value="myappointments" />
+						<button type="submit" class="btn btn-reschedule"
+							onclick="return confirm('This will cancel your current slot and take you to the doctor page to pick a new one. Continue?')">
+							Reschedule</button>
+					</form>
+				</td>
+
+			</tr>
+		</table>
+	</div>
+
+</body>
+</html>

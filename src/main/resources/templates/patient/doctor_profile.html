@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Dr. ' + ${doctor.user.name} + ' Profile'">Doctor Profile</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .slot-booked {
+            background-color: #f8d7da;
+        }
+        .slot-available {
+            background-color: #d4edda;
+        }
+        .payment-info {
+            font-size: 0.85em;
+            margin-top: 5px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Doctor Profile</h2>
+
+<!-- Doctor Details -->
+<img th:src="@{'/' + ${doctor.photo}}" width="200" height="200" alt="Doctor Photo"/>
+<h3 th:text="${doctor.user.name}"></h3>
+<p><b>Specialization:</b> <span th:text="${doctor.specialization}"></span></p>
+<p><b>City/State:</b> <span th:text="${doctor.city} + ', ' + ${doctor.state}"></span></p>
+<p><b>Experience:</b> <span th:text="${doctor.experience} + ' years'"></span></p>
+<p><b>Fees:</b> ₹<span th:text="${doctor.consultationFee}"></span></p>
+
+<hr/>
+
+<!-- Slots Section -->
+<h3>Available Slots</h3>
+
+<div th:each="entry : ${slotsByDate}">
+    <h4 th:text="${#temporals.format(entry.key, 'dd-MM-yyyy')}">Date</h4>
+    <table>
+        <tr>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+        <tr th:each="slot : ${entry.value}"
+            th:class="${myBookedSlotIds.contains(slot.id)} ? 'slot-booked' : 'slot-available'">
+
+            <!-- Time -->
+            <td th:text="${slot.startTime} + ' - ' + ${slot.endTime}"></td>
+
+            <!-- Status -->
+            <td th:text="${slot.status}"></td>
+
+            <!-- Action + Payment Info -->
+            <td>
+                <!-- Book button -->
+                <form th:if="${slot.status.name() == 'AVAILABLE'}"
+                      th:action="@{/patient/book/{slotId}(slotId=${slot.id})}"
+                      method="post">
+                    <button type="submit">Book</button>
+                </form>
+
+                <!-- Cancel button -->
+                <form th:if="${myBookedSlotIds.contains(slot.id)}"
+                      th:action="@{/patient/cancel/{slotId}(slotId=${slot.id})}"
+                      method="post">
+                    <button type="submit">Cancel</button>
+                </form>
+
+                <!-- Payment Info (only if this slot is booked by the patient and payment exists) -->
+                <div class="payment-info"
+                     th:if="${myBookedSlotIds.contains(slot.id)
+                             and slot.appointment != null
+                             and slot.appointment.payment != null}">
+                    <p><b>Payment Status:</b>
+                        <span th:text="${slot.appointment.payment.status}"></span>
+                    </p>
+                    <p><b>Amount Paid:</b>
+                        ₹<span th:text="${slot.appointment.payment.totalAmount}"></span>
+                    </p>
+                </div>
+            </td>
+
+        </tr>
+    </table>
+    <br/>
+</div>
+
+</body>
+</html>

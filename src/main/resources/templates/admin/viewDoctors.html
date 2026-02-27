@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>All Doctors</title>
+</head>
+<body>
+
+	<h1>All Doctors</h1>
+
+	<table border="1">
+		<tr>
+			<th>User ID</th>
+			<th>Name</th>
+			<th>Email</th>
+			<th>Status</th>
+			<th>Specialization</th>
+			<th>Qualification</th>
+			<th>Experience</th>
+			<th>License</th>
+			<th>Phone</th>
+			<th>Clinic</th>
+			<th>Address</th>
+			<th>City</th>
+			<th>State</th>
+
+			<th>Fee</th>
+		</tr>
+
+		<tr th:each="doctor : ${doctors}">
+			<td th:text="${doctor.user.id}"></td>
+			<td th:text="${doctor.user.name}"></td>
+			<td th:text="${doctor.user.email}"></td>
+			<td th:text="${doctor.user.status}"></td>
+
+			<td th:text="${doctor.specialization}"></td>
+			<td th:text="${doctor.qualification}"></td>
+			<td th:text="${doctor.experience}"></td>
+			<td th:text="${doctor.licenseNumber}"></td>
+			<td th:text="${doctor.phoneNumber}"></td>
+			<td th:text="${doctor.clinicName}"></td>
+			<td th:text="${doctor.clinicAddress}"></td>
+			<td th:text="${doctor.city}"></td>
+			<td th:text="${doctor.state}"></td>
+
+			<td th:text="${doctor.consultationFee}"></td>
+		</tr>
+
+	</table>
+
+	<a href="/admin/dashboard">Back</a>
+
+</body>
+</html>

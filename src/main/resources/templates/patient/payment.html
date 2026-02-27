@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment</title>
+</head>
+<body>
+    <h2>Confirm Payment</h2>
+    <p>Doctor: <span th:text="${doctor.user.name}"></span></p>
+    <p>Consultation Fee: ₹<span th:text="${fee}"></span></p>
+    <p>Slot: <span th:text="${slot.slotDate}"></span> 
+       <span th:text="${slot.startTime}"></span> - 
+       <span th:text="${slot.endTime}"></span></p>
+
+    <form th:action="@{/patient/confirmPayment/{slotId}(slotId=${slot.id})}" method="post">
+        <button type="submit">Pay Now</button>
+    </form>
+</body>
+</html>
+	
