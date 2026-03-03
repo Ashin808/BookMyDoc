@@ -1,14 +1,197 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Doctor Dashboard</title>
+<title>Doctor Dashboard</title>
+<style>
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	font-family: Arial, sans-serif;
+	background: #f4f6f9;
+	padding: 30px;
+}
+
+h1 {
+	color: #333;
+	margin-bottom: 25px;
+	font-size: 1.8em;
+}
+
+h2 {
+	color: #555;
+	margin-bottom: 14px;
+	font-size: 1.1em;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.stats-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 16px;
+	margin-bottom: 35px;
+}
+
+.stat-card {
+	background: white;
+	border-radius: 10px;
+	padding: 20px;
+	text-align: center;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+	border-top: 4px solid #ccc;
+}
+
+.stat-card .icon {
+	font-size: 2em;
+	margin-bottom: 8px;
+}
+
+.stat-card .value {
+	font-size: 2em;
+	font-weight: bold;
+	color: #333;
+}
+
+.stat-card .label {
+	font-size: 0.85em;
+	color: #777;
+	margin-top: 4px;
+}
+
+.card-blue {
+	border-top-color: #007bff;
+}
+
+.card-green {
+	border-top-color: #28a745;
+}
+
+.card-orange {
+	border-top-color: #fd7e14;
+}
+
+.card-purple {
+	border-top-color: #6f42c1;
+}
+
+.card-yellow {
+	border-top-color: #ffc107;
+}
+
+.card-teal {
+	border-top-color: #20c997;
+}
+
+.nav-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 14px;
+}
+
+.nav-card {
+	background: white;
+	border-radius: 8px;
+	padding: 18px 20px;
+	text-decoration: none;
+	color: #333;
+	font-weight: bold;
+	font-size: 0.95em;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	transition: background 0.2s, transform 0.1s;
+}
+
+.nav-card:hover {
+	background: #f0f4ff;
+	transform: translateY(-2px);
+}
+
+.nav-card .nav-icon {
+	font-size: 1.3em;
+}
+
+.logout-link {
+	display: inline-block;
+	margin-top: 25px;
+	color: #dc3545;
+	text-decoration: none;
+	font-size: 0.95em;
+}
+
+.logout-link:hover {
+	text-decoration: underline;
+}
+</style>
 </head>
 <body>
-<h1>Welcome Doctor!</h1>
+	<div th:replace="fragments/header :: header('Dashboard')"></div>
+	<h1>
+		👋 Welcome, Dr. <span th:text="${doctorName}">Doctor</span>!
+	</h1>
 
-<a href="/doctor/doctor_profile">Profile</a><br>
-<a href="/doctor/availability">Availibility Slot</a><br>
+	<h2>📊 Overview</h2>
+	<div class="stats-grid">
 
-<a href="/logout">Logout</a><br>
+		<div class="stat-card card-blue">
+			<div class="icon">📅</div>
+			<div class="value" th:text="${totalAppointments}">0</div>
+			<div class="label">Total Appointments</div>
+		</div>
+
+		<div class="stat-card card-orange">
+			<div class="icon">⏳</div>
+			<div class="value" th:text="${upcomingAppointments}">0</div>
+			<div class="label">Upcoming</div>
+		</div>
+
+		<div class="stat-card card-green">
+			<div class="icon">✅</div>
+			<div class="value" th:text="${completedAppointments}">0</div>
+			<div class="label">Completed</div>
+		</div>
+
+		<div class="stat-card card-purple">
+			<div class="icon">💰</div>
+			<div class="value" th:text="'₹' + ${totalEarnings}">₹0</div>
+			<div class="label">Total Earnings</div>
+		</div>
+
+		<div class="stat-card card-yellow">
+			<div class="icon">⭐</div>
+			<div class="value" th:text="${avgRating}">0.0</div>
+			<div class="label">
+				Avg Rating (<span th:text="${totalReviews}">0</span> reviews)
+			</div>
+		</div>
+
+		<div class="stat-card card-teal">
+			<div class="icon">📩</div>
+			<div class="value" th:text="${openComplaints}">0</div>
+			<div class="label">Open Complaints</div>
+		</div>
+
+	</div>
+
+	<h2>🔧 Menu</h2>
+	<div class="nav-grid">
+		<a class="nav-card" href="/doctor/doctor_profile"><span
+			class="nav-icon">👤</span> Profile</a> <a class="nav-card"
+			href="/doctor/availability"><span class="nav-icon">🗓️</span>
+			Availability Slots</a> <a class="nav-card" href="/doctor/appointments"><span
+			class="nav-icon">📅</span> Appointments</a> <a class="nav-card"
+			href="/doctor/earnings"><span class="nav-icon">💰</span> Earnings</a>
+		<a class="nav-card" href="/doctor/reviews"><span class="nav-icon">⭐</span>
+			My Reviews</a> <a class="nav-card" href="/doctor/complaints"><span
+			class="nav-icon">📩</span> Complaints</a>
+	</div>
+
+	<a class="logout-link" href="/logout">🚪 Logout</a>
+	<div th:replace="fragments/footer :: footer"></div>
 </body>
 </html>

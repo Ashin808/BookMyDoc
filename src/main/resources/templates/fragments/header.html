@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+</head>
+<body>
+
+
+<div th:fragment="header(title)">
+    <header style="background:#007bff; padding:15px 30px; color:white; display:flex; justify-content:space-between; align-items:center;">
+        
+        <div style="font-size:1.2em; font-weight:bold;">
+            🏥 BookMyDoc
+        </div>
+
+        <div style="font-size:0.9em;">
+          <span sec:authentication="name"></span>
+        </div>
+
+    </header>
+</div>
+
+</body>
+</html>

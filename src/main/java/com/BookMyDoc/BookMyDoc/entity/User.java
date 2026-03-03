@@ -41,6 +41,7 @@ public class User implements UserDetails {
 
     @Enumerated(EnumType.STRING)
     private UserRole role;
+    
     public AccountStatus getStatus() {
 		return status;
 	}
@@ -48,6 +49,7 @@ public class User implements UserDetails {
 		this.status = status;
 	}
 
+	@Enumerated(EnumType.STRING)
 	private AccountStatus status;
 
 

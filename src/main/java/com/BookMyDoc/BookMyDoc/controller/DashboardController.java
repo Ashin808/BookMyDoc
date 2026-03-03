@@ -16,8 +16,8 @@ public class DashboardController {
 //		return "patient/patient_dashboard";
 //	}
 
-	@GetMapping("/admin/dashboard")
-	public String adminDashboard() {
-		return "admin/admin_dashboard";
-	}
+//	@GetMapping("/admin/dashboard")
+//	public String adminDashboard() {
+//		return "admin/admin_dashboard";
+//	}
 }					

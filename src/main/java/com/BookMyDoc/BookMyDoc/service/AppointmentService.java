@@ -86,7 +86,7 @@ public class AppointmentService {
         payment.setAppointment(appointment);
         payment.setTotalAmount(slot.getDoctor().getConsultationFee());
 
-        BigDecimal adminShare = payment.getTotalAmount().multiply(BigDecimal.valueOf(0.2));
+        BigDecimal adminShare = payment.getTotalAmount().multiply(BigDecimal.valueOf(0.10));
         payment.setAdminShare(adminShare);
         payment.setDoctorShare(payment.getTotalAmount().subtract(adminShare));
         payment.setStatus(PaymentStatus.SUCCESS);
@@ -112,13 +112,14 @@ public class AppointmentService {
         AvailabilitySlot slot = appointment.getAvailabilitySlot();
         Long doctorId = slot.getDoctor().getId();
 
-        appointmentRepository.delete(appointment); // payment auto-deleted via cascade
+        appointment.setStatus(AppointmentStatus.CANCELLED);
+        appointmentRepository.save(appointment);
+
         slot.setStatus(SlotStatus.AVAILABLE);
         slotRepository.save(slot);
 
         return doctorId;
     }
-
     // ─── Doctor Profile: filtered slots + booked slot IDs ───────────────────
     public Map<LocalDate, List<AvailabilitySlot>> getFilteredSlotsForDoctor(Long doctorId) {
     	 List<AvailabilitySlot> slots = slotRepository.findByDoctorIdWithAppointmentAndPayment(doctorId);
@@ -179,6 +180,7 @@ public class AppointmentService {
     }
 
     // ─── Reschedule: cancel old slot, return doctorId ────────────────────────
+    
     @Transactional
     public Long rescheduleAppointment(Long slotId, String patientEmail) {
         Appointment appointment = appointmentRepository
@@ -188,10 +190,69 @@ public class AppointmentService {
         Long doctorId = appointment.getAvailabilitySlot().getDoctor().getId();
 
         AvailabilitySlot oldSlot = appointment.getAvailabilitySlot();
-        appointmentRepository.delete(appointment);
+        appointment.setStatus(AppointmentStatus.CANCELLED);
+        appointmentRepository.save(appointment);
+
         oldSlot.setStatus(SlotStatus.AVAILABLE);
         slotRepository.save(oldSlot);
 
-        return doctorId; // redirect patient to doctor profile to pick a new slot
+        return doctorId;
+    }
+    
+    
+    
+ // ─── Cancel by Doctor ─────────────────────────────────────────────────────
+    @Transactional
+    public void cancelAppointmentByDoctor(Long slotId, String doctorEmail) {
+        AvailabilitySlot slot = slotRepository.findById(slotId)
+                .orElseThrow(() -> new RuntimeException("Slot not found"));
+
+        Appointment appointment = slot.getAppointment();
+        if (appointment == null) throw new RuntimeException("No appointment for this slot");
+
+        // Mark payment as refunded if it exists
+        if (appointment.getPayment() != null) {
+            appointment.getPayment().setStatus(PaymentStatus.REFUNDED);
+            paymentRepository.save(appointment.getPayment());
+        }
+
+        appointment.setStatus(AppointmentStatus.CANCELLED_BY_DOCTOR);
+        appointmentRepository.save(appointment);
+
+        slot.setStatus(SlotStatus.AVAILABLE);
+        slotRepository.save(slot);
+    }
+    
+    
+ // ─── Doctor's Appointments grouped by date ───────────────────────────────
+    public Map<LocalDate, List<Appointment>> getDoctorAppointmentsGroupedByDate(String doctorEmail) {
+        DoctorDetails doctor = doctorDetailsRepository.findByUser_Email(doctorEmail);
+        List<Appointment> appointments = appointmentRepository.findByDoctorIdWithDetails(doctor.getId());
+
+        return appointments.stream()
+                .sorted((a, b) -> {
+                    int dateCmp = b.getAppointmentDate().compareTo(a.getAppointmentDate());
+                    if (dateCmp != 0) return dateCmp;
+                    return b.getAppointmentTime().compareTo(a.getAppointmentTime());
+                })
+                .collect(Collectors.groupingBy(
+                        Appointment::getAppointmentDate,
+                        LinkedHashMap::new,
+                        Collectors.toList()));
+    }
+    
+    public void cancelAllFutureAppointmentsByDoctor(Long doctorId) {
+        List<Appointment> appointments = appointmentRepository
+                .findByDoctor_IdAndStatusAndAppointmentDateGreaterThanEqual(
+                        doctorId, AppointmentStatus.SCHEDULED, LocalDate.now());
+        
+        for (Appointment a : appointments) {
+            a.setStatus(AppointmentStatus.CANCELLED_BY_DOCTOR);
+            if (a.getPayment() != null) {
+                a.getPayment().setStatus(PaymentStatus.REFUNDED);
+            }
+            a.getAvailabilitySlot().setStatus(SlotStatus.AVAILABLE);
+        }
+        appointmentRepository.saveAll(appointments);
     }
 }

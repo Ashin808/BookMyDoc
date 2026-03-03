@@ -1,18 +1,213 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Admin Dashboard</title>
+<title>Admin Dashboard</title>
+<style>
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	font-family: Arial, sans-serif;
+	background: #f4f6f9;
+	padding: 30px;
+}
+
+h1 {
+	color: #333;
+	margin-bottom: 25px;
+	font-size: 1.8em;
+}
+
+/* ── Stats Grid ── */
+.stats-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 16px;
+	margin-bottom: 35px;
+}
+
+.stat-card {
+	background: white;
+	border-radius: 10px;
+	padding: 20px;
+	text-align: center;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+	border-top: 4px solid #ccc;
+}
+
+.stat-card .icon {
+	font-size: 2em;
+	margin-bottom: 8px;
+}
+
+.stat-card .value {
+	font-size: 2em;
+	font-weight: bold;
+	color: #333;
+}
+
+.stat-card .label {
+	font-size: 0.85em;
+	color: #777;
+	margin-top: 4px;
+}
+
+.stat-card .sub {
+	font-size: 0.78em;
+	color: #aaa;
+	margin-top: 6px;
+}
+
+.card-blue {
+	border-top-color: #007bff;
+}
+
+.card-green {
+	border-top-color: #28a745;
+}
+
+.card-purple {
+	border-top-color: #6f42c1;
+}
+
+.card-orange {
+	border-top-color: #fd7e14;
+}
+
+.card-red {
+	border-top-color: #dc3545;
+}
+
+.card-teal {
+	border-top-color: #20c997;
+}
+
+/* ── Nav Links ── */
+.nav-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 14px;
+}
+
+.nav-card {
+	background: white;
+	border-radius: 8px;
+	padding: 18px 20px;
+	text-decoration: none;
+	color: #333;
+	font-weight: bold;
+	font-size: 0.95em;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	transition: background 0.2s, transform 0.1s;
+}
+
+.nav-card:hover {
+	background: #f0f4ff;
+	transform: translateY(-2px);
+}
+
+.nav-card .nav-icon {
+	font-size: 1.3em;
+}
+
+.logout-link {
+	display: inline-block;
+	margin-top: 25px;
+	color: #dc3545;
+	text-decoration: none;
+	font-size: 0.95em;
+}
+
+.logout-link:hover {
+	text-decoration: underline;
+}
+
+h2 {
+	color: #555;
+	margin-bottom: 14px;
+	font-size: 1.1em;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+</style>
 </head>
 <body>
-<h1>Welcome Admin!</h1>
 
-<a href="/admin/pending_doctors">Approve Doctors</a><br><br>
+	<div th:replace="fragments/header :: header('Dashboard')"></div>
 
-<a href="/admin/doctors">View All Doctors</a><br><br>
+	<h1>👋 Welcome, Admin!</h1>
 
-<a href="/admin/patients">View All Patients</a><br><br>
+	<!-- ── Stats Cards ── -->
+	<h2>📊 Overview</h2>
+	<div class="stats-grid">
 
-<a href="/logout">Logout</a>
+		<div class="stat-card card-blue">
+			<div class="icon">🩺</div>
+			<div class="value" th:text="${totalDoctors}">0</div>
+			<div class="label">Total Doctors</div>
+			<div class="sub"
+				th:text="'⏳ ' + ${pendingDoctors} + ' pending approval'"></div>
+		</div>
 
+		<div class="stat-card card-green">
+			<div class="icon">🧑‍🤝‍🧑</div>
+			<div class="value" th:text="${totalPatients}">0</div>
+			<div class="label">Total Patients</div>
+		</div>
+
+		<div class="stat-card card-purple">
+			<div class="icon">📅</div>
+			<div class="value" th:text="${totalAppointments}">0</div>
+			<div class="label">Total Appointments</div>
+			<div class="sub"
+				th:text="'✅ ' + ${completedAppointments} + ' completed'"></div>
+		</div>
+
+		<div class="stat-card card-orange">
+			<div class="icon">💰</div>
+			<div class="value" th:text="'₹' + ${totalEarnings}">₹0</div>
+			<div class="label">Total Earnings</div>
+		</div>
+
+		<div class="stat-card card-red">
+			<div class="icon">⛔</div>
+			<div class="value" th:text="${suspendedDoctors}">0</div>
+			<div class="label">Suspended Doctors</div>
+		</div>
+
+		<div class="stat-card card-teal">
+			<div class="icon">📩</div>
+			<div class="value" th:text="${openComplaints}">0</div>
+			<div class="label">Open Complaints</div>
+		</div>
+
+	</div>
+
+	<!-- ── Navigation Links ── -->
+	<h2>🔧 Manage</h2>
+	<div class="nav-grid">
+		<a class="nav-card" href="/admin/pending_doctors"><span
+			class="nav-icon">✅</span> Approve Doctors</a> <a class="nav-card"
+			href="/admin/doctors"><span class="nav-icon">🩺</span> View All
+			Doctors</a> <a class="nav-card" href="/admin/patients"><span
+			class="nav-icon">🧑‍🤝‍🧑</span> View All Patients</a> <a
+			class="nav-card" href="/admin/rejected_doctors"><span
+			class="nav-icon">❌</span> Rejected Doctors</a> <a class="nav-card"
+			href="/admin/suspended_doctors"><span class="nav-icon">⛔</span>
+			Suspended Doctors</a> <a class="nav-card" href="/admin/appointments"><span
+			class="nav-icon">📅</span> All Appointments</a> <a class="nav-card"
+			href="/admin/earnings"><span class="nav-icon">💰</span> Earnings</a>
+		<a class="nav-card" href="/admin/complaints"><span
+			class="nav-icon">📩</span> Complaints</a>
+	</div>
+
+	<a class="logout-link" href="/logout">🚪 Logout</a>
+	<div th:replace="fragments/footer :: footer"></div>
 </body>
 </html>

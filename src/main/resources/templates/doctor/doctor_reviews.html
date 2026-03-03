@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Reviews</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f9f9f9; }
+        h1 { color: #333; }
+        .summary-box { background: white; padding: 15px 20px; border-radius: 8px;
+                       display: inline-block; margin-bottom: 25px;
+                       box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        .summary-box h3 { margin: 0; color: #333; font-size: 1.3em; }
+        .summary-box p { margin: 4px 0 0; color: #777; font-size: 0.9em; }
+        .review-card { background: white; border-radius: 8px; padding: 16px 20px;
+                       margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.07); }
+        .review-card .patient-name { font-weight: bold; color: #333; }
+        .review-card .stars { color: #ffc107; font-size: 1.1em; margin: 4px 0; }
+        .review-card .comment { color: #555; margin-top: 6px; }
+        .review-card .date { font-size: 0.8em; color: #aaa; margin-top: 8px; }
+        .no-reviews { color: #888; text-align: center; padding: 30px; background: white;
+                      border-radius: 8px; }
+        a { color: #007bff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <h1>⭐ My Reviews</h1>
+
+    <div class="summary-box">
+        <h3>⭐ <span th:text="${avgRating}">0.0</span> / 5.0</h3>
+        <p>Based on <span th:text="${totalReviews}">0</span> review(s)</p>
+    </div>
+
+    <div th:each="review : ${reviews}" class="review-card">
+        <div class="patient-name" th:text="${review.patient.name}"></div>
+        <div class="stars">
+            <span th:each="i : ${#numbers.sequence(1, review.rating)}">⭐</span>
+        </div>
+        <div class="comment" th:text="${review.comment}"></div>
+        <div class="date" th:text="${#temporals.format(review.reviewDate, 'dd MMM yyyy')}"></div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(reviews)}" class="no-reviews">
+        No reviews yet.
+    </div>
+
+    <br>
+    <a href="/doctor/dashboard">← Back to Dashboard</a>
+
+</body>
+</html>

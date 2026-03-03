@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Admin Earnings</title>
+<style>
+body {
+	font-family: Arial, sans-serif;
+	padding: 20px;
+}
+
+table {
+	border-collapse: collapse;
+	width: 100%;
+}
+
+th, td {
+	padding: 10px;
+	border: 1px solid #ddd;
+	text-align: left;
+}
+
+th {
+	background-color: #f2f2f2;
+}
+
+.total-box {
+	background-color: #d4edda;
+	padding: 15px 20px;
+	border-radius: 8px;
+	display: inline-block;
+	margin-bottom: 25px;
+}
+
+.total-box h3 {
+	margin: 0;
+	color: #155724;
+	font-size: 1.4em;
+}
+
+.badge-refunded {
+	background-color: #f8d7da;
+	color: #721c24;
+	padding: 3px 10px;
+	border-radius: 12px;
+	font-size: 0.85em;
+}
+
+.badge-success {
+	background-color: #d4edda;
+	color: #155724;
+	padding: 3px 10px;
+	border-radius: 12px;
+	font-size: 0.85em;
+}
+</style>
+</head>
+<body>
+	<h1>Admin Earnings</h1>
+
+	<div class="total-box">
+		<h3>
+			Total Earnings: ₹<span th:text="${totalEarnings}"></span>
+		</h3>
+	</div>
+
+	<table>
+		<thead>
+			<tr>
+				<th>#</th>
+				<th>Patient</th>
+				<th>Doctor</th>
+				<th>Date</th>
+				<th>Total Amount</th>
+				<th>Admin Share (10%)</th>
+				<th>Doctor Share (90%)</th>
+				<th>Payment Status</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:each="payment : ${payments}">
+				<td th:text="${payment.id}"></td>
+				<td th:text="${payment.appointment.patient.name}"></td>
+				<td th:text="${payment.appointment.doctor.user.name}"></td>
+				<td
+					th:text="${#temporals.format(payment.paymentDate, 'dd MMM yyyy')}"></td>
+				<td>₹<span th:text="${payment.totalAmount}"></span></td>
+				<td>₹<span
+					th:text="${payment.status.name() == 'REFUNDED'} ? 0 : ${payment.adminShare}"></span></td>
+				<td>₹<span
+					th:text="${payment.status.name() == 'REFUNDED'} ? 0 : ${payment.doctorShare}"></span></td>
+				<td><span th:text="${payment.status}"
+					th:class="${payment.status.name() == 'REFUNDED'} ? 'badge-refunded' : 'badge-success'">
+				</span></td>
+			</tr>
+		</tbody>
+	</table>
+
+	<br>
+	<a href="/admin/dashboard">Back to Dashboard</a>
+</body>
+</html>

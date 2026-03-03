@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Suspended Doctors</title>
+</head>
+<body>
+    <h1>Suspended Doctors</h1>
+
+    <div th:if="${suspendedDoctors.isEmpty()}">
+        <p>No suspended doctors.</p>
+    </div>
+
+    <table border="1" th:if="${!suspendedDoctors.isEmpty()}">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Specialization</th>
+                <th>Qualification</th>
+                <th>Fee</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="doctor : ${suspendedDoctors}">
+                <td th:text="${doctor.user.name}"></td>
+                <td th:text="${doctor.user.email}"></td>
+                <td th:text="${doctor.specialization}"></td>
+                <td th:text="${doctor.qualification}"></td>
+                <td th:text="${doctor.consultationFee}"></td>
+                <td>
+                    <form th:action="@{'/admin/unsuspend_doctor/' + ${doctor.user.id}}" 
+                          method="post" style="display: inline;">
+                        <button type="submit">Unsuspend</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <br>
+    <a href="/admin/dashboard">Back to Dashboard</a>
+</body>
+</html>

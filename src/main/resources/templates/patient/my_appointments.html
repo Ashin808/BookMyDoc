@@ -145,17 +145,19 @@ th {
 				<td th:text="${appt.appointmentTime}"></td>
 
 				<!-- Appointment Status -->
-				<td><span th:text="${appt.status}"
+				<td><span
+					th:text="${appt.status.name() == 'CANCELLED_BY_DOCTOR'} ? 'Cancelled by Doctor' : ${appt.status}"
 					th:classappend="${appt.status.name() == 'SCHEDULED'} ? 'badge badge-scheduled' :
-                                     (${appt.status.name() == 'CANCELLED'} ? 'badge badge-cancelled' :
-                                      'badge badge-completed')">
+                       (${appt.status.name() == 'CANCELLED' or appt.status.name() == 'CANCELLED_BY_DOCTOR'} 
+                         ? 'badge badge-cancelled' : 'badge badge-completed')">
 				</span></td>
 
 				<!-- Payment -->
 				<td>
 					<div th:if="${appt.payment != null}">
-						<span th:text="${appt.payment.status}"></span><br /> <span
-							class="payment-info">₹<span
+						<span
+							th:text="${appt.payment.status.name() == 'REFUNDED'} ? 'Refunded' : ${appt.payment.status}"></span><br />
+						<span class="payment-info">₹<span
 							th:text="${appt.payment.totalAmount}"></span></span>
 					</div>
 					<div th:if="${appt.payment == null}">

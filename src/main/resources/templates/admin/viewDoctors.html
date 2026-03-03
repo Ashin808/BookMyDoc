@@ -24,6 +24,7 @@
 			<th>State</th>
 
 			<th>Fee</th>
+			<th>Action</th>
 		</tr>
 
 		<tr th:each="doctor : ${doctors}">
@@ -43,6 +44,15 @@
 			<td th:text="${doctor.state}"></td>
 
 			<td th:text="${doctor.consultationFee}"></td>
+
+
+			<td>
+				<form th:action="@{'/admin/suspend_doctor/' + ${doctor.user.id}}"
+					method="post" style="display: inline;">
+					<button type="submit"
+						onclick="return confirm('Suspend this doctor?')">Suspend</button>
+				</form>
+			</td>
 		</tr>
 
 	</table>

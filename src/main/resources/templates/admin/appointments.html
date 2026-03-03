@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>All Appointments</title>
+<style>
+body {
+	font-family: Arial, sans-serif;
+	padding: 20px;
+}
+
+table {
+	border-collapse: collapse;
+	width: 100%;
+}
+
+th, td {
+	padding: 10px;
+	border: 1px solid #ddd;
+	text-align: left;
+}
+
+th {
+	background-color: #f2f2f2;
+}
+
+.badge {
+	padding: 3px 10px;
+	border-radius: 12px;
+	font-size: 0.85em;
+	font-weight: bold;
+}
+
+.badge-scheduled {
+	background-color: #cce5ff;
+	color: #004085;
+}
+
+.badge-cancelled {
+	background-color: #f8d7da;
+	color: #721c24;
+}
+
+.badge-completed {
+	background-color: #d4edda;
+	color: #155724;
+}
+
+.filter-bar {
+	margin-bottom: 20px;
+}
+
+.filter-bar a {
+	margin-right: 10px;
+	padding: 6px 14px;
+	border-radius: 4px;
+	text-decoration: none;
+	background-color: #e2e6ea;
+	color: #333;
+}
+
+.filter-bar a.active {
+	background-color: #4a90d9;
+	color: white;
+}
+</style>
+</head>
+<body>
+	<h1>All Appointments</h1>
+
+	<!-- Filter Bar -->
+	<div class="filter-bar">
+		<a th:href="@{/admin/appointments}"
+			th:classappend="${filter == null} ? 'active' : ''">All</a> <a
+			th:href="@{/admin/appointments(filter='SCHEDULED')}"
+			th:classappend="${filter == 'SCHEDULED'} ? 'active' : ''">Scheduled</a>
+		<a th:href="@{/admin/appointments(filter='COMPLETED')}"
+			th:classappend="${filter == 'COMPLETED'} ? 'active' : ''">Completed</a>
+		<a th:href="@{/admin/appointments(filter='CANCELLED')}"
+			th:classappend="${filter == 'CANCELLED'} ? 'active' : ''">Cancelled</a>
+		<a th:href="@{/admin/appointments(filter='CANCELLED_BY_DOCTOR')}"
+			th:classappend="${filter == 'CANCELLED_BY_DOCTOR'} ? 'active' : ''">Cancelled
+			by Doctor</a>
+	</div>
+
+	<div th:if="${appointments.isEmpty()}">
+		<p style="color: #888;">No appointments found.</p>
+	</div>
+
+	<table th:if="${!appointments.isEmpty()}">
+		<thead>
+			<tr>
+				<th>#</th>
+				<th>Patient</th>
+				<th>Doctor</th>
+				<th>Specialization</th>
+				<th>Date</th>
+				<th>Time</th>
+				<th>Status</th>
+				<th>Payment</th>
+				<th>Amount</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:each="appt : ${appointments}">
+				<td th:text="${appt.id}"></td>
+				<td th:text="${appt.patient.name}"></td>
+				<td th:text="${appt.doctor.user.name}"></td>
+				<td th:text="${appt.doctor.specialization}"></td>
+				<td
+					th:text="${#temporals.format(appt.appointmentDate, 'dd MMM yyyy')}"></td>
+				<td th:text="${appt.appointmentTime}"></td>
+				<td><span
+					th:text="${appt.status.name() == 'CANCELLED_BY_DOCTOR'} ? 'Cancelled by Doctor' : ${appt.status}"
+					th:class="${appt.status.name() == 'SCHEDULED'} ? 'badge badge-scheduled' :
+                                    (${appt.status.name() == 'COMPLETED'} ? 'badge badge-completed' : 
+                                    'badge badge-cancelled')">
+				</span></td>
+				<td
+					th:text="${appt.payment != null} ? ${appt.payment.status} : 'N/A'"></td>
+				<td
+					th:text="${appt.payment != null} ? '₹' + ${appt.payment.totalAmount} : 'N/A'"></td>
+			</tr>
+		</tbody>
+	</table>
+
+	<br>
+	<a href="/admin/dashboard">Back to Dashboard</a>
+</body>
+</html>
